@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Al Barid Bank — Vue des Marchés</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --brun:#6b5c4e;--brun2:#5a4a3e;--brun-l:rgba(107,92,78,0.08);
+  --jaune:#FFD700;--vert:#16a34a;--vert-l:rgba(22,163,74,0.1);
+  --rouge:#dc2626;--rouge-l:rgba(220,38,38,0.08);
+  --orange:#d97706;--bg:#f0ede8;--surface:#fff;--surface2:#faf8f5;
+  --border:#e8e3dc;--border2:#d8d0c5;--text:#1a1714;--muted:#8a7e74;--muted2:#b0a898;
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);font-size:13px;}
+
+/* TOPBAR */
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);height:60px;
+  display:flex;align-items:center;padding:0 24px;gap:14px;position:sticky;top:0;z-index:100;
+  box-shadow:0 1px 6px rgba(0,0,0,0.06);}
+.logo{height:36px;object-fit:contain;}
+.dv{width:1px;height:28px;background:var(--border);}
+.page-title{font-size:13px;font-weight:500;color:var(--muted);}
+.spacer{flex:1;}
+.live-badge{display:flex;align-items:center;gap:6px;background:#f0fdf4;border:1px solid rgba(22,163,74,0.25);border-radius:20px;padding:5px 12px;font-size:11px;font-weight:600;color:var(--vert);}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--vert);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+.clock{font-family:'Courier New',monospace;font-size:12px;color:var(--muted);background:var(--surface2);padding:5px 12px;border-radius:8px;border:1px solid var(--border);}
+.btn-port{background:var(--brun);color:#fff;border:none;border-radius:9px;padding:8px 16px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;}
+.btn-port:hover{background:var(--brun2);}
+.btn-deco{background:none;border:1px solid var(--border2);border-radius:8px;padding:7px 13px;font-size:12px;color:var(--muted);font-family:inherit;cursor:pointer;}
+
+/* TICKER TAPE */
+.ticker-tape{background:#1a1714;border-bottom:2px solid var(--jaune);overflow:hidden;height:36px;}
+
+/* MAIN */
+main{padding:20px 24px;max-width:1500px;margin:0 auto;}
+
+/* GREETING */
+.greeting{background:linear-gradient(135deg,#6b5c4e 0%,#4a3f36 100%);border-radius:16px;
+  padding:20px 28px;color:#fff;margin-bottom:22px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;}
+.g-title{font-size:20px;font-weight:700;letter-spacing:-0.3px;}
+.g-sub{font-size:13px;opacity:0.7;margin-top:3px;}
+.g-times{display:flex;gap:20px;flex-wrap:wrap;}
+.g-tz{text-align:center;}
+.g-tz-val{font-size:16px;font-weight:700;font-family:'Courier New',monospace;}
+.g-tz-lbl{font-size:9px;opacity:0.6;text-transform:uppercase;letter-spacing:0.06em;margin-top:1px;}
+.session-pill{background:rgba(255,215,0,0.2);border:1px solid rgba(255,215,0,0.4);border-radius:20px;padding:4px 14px;font-size:11px;font-weight:600;color:var(--jaune);}
+
+/* SECTION */
+.sl{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;
+  letter-spacing:0.12em;margin-bottom:12px;margin-top:22px;
+  display:flex;align-items:center;gap:10px;}
+.sl::after{content:"";flex:1;height:1px;background:var(--border);}
+
+/* INDEX CARDS */
+.idx-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:22px;}
+.idx-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  overflow:hidden;transition:all 0.2s;}
+.idx-card:hover{box-shadow:0 4px 14px rgba(0,0,0,0.07);}
+.pos{color:var(--vert);} .neg{color:var(--rouge);} .neu{color:var(--muted);}
+
+/* COMMODITIES STRIP */
+.comm-strip{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:22px;}
+.comm-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.comm-name{font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;}
+.comm-val{font-size:17px;font-weight:700;font-family:'Courier New',monospace;}
+.comm-chg{font-size:11px;font-weight:600;margin-top:3px;}
+
+/* MAROC SECTION */
+.maroc-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:22px;}
+
+/* CARD */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
+.card-hdr{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.card-title{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;}
+.card-body{padding:16px 18px;}
+
+/* NEWS */
+.news-feed{max-height:320px;overflow-y:auto;padding:0 18px;}
+.news-feed::-webkit-scrollbar{width:3px;}
+.news-feed::-webkit-scrollbar-thumb{background:var(--border2);}
+.ni{padding:12px 0;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:4px;}
+.ni:last-child{border-bottom:none;}
+.ni-meta{display:flex;align-items:center;gap:8px;}
+.ni-src{font-size:10px;font-weight:700;color:var(--brun);background:var(--brun-l);padding:2px 7px;border-radius:4px;}
+.ni-time{font-size:10px;color:var(--muted2);}
+.ni-title{font-size:12px;font-weight:600;line-height:1.5;}
+.ni-title a{color:var(--text);text-decoration:none;}
+.ni-title a:hover{color:var(--brun);}
+.ni-body{font-size:11px;color:var(--muted);line-height:1.5;}
+.loading{text-align:center;padding:24px;color:var(--muted);font-size:12px;}
+
+/* MARKET OVERVIEW */
+.market-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:22px;}
+
+/* Economic Calendar */
+.cal-item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);}
+.cal-item:last-child{border-bottom:none;}
+.cal-time{font-size:10px;font-family:'Courier New',monospace;color:var(--muted);width:42px;flex-shrink:0;}
+.cal-flag{font-size:14px;width:20px;flex-shrink:0;}
+.cal-event{font-size:11px;font-weight:500;flex:1;line-height:1.4;}
+.imp-hi{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--rouge);margin-right:5px;}
+.imp-md{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--orange);margin-right:5px;}
+.imp-lo{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted2);margin-right:5px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;right:20px;z-index:999;background:var(--surface);
+  border:1px solid var(--border);border-radius:12px;padding:12px 18px;font-size:13px;
+  box-shadow:0 8px 24px rgba(0,0,0,0.1);display:none;}
+.toast.ok{border-left:4px solid var(--vert);}
+
+@media(max-width:1200px){.idx-grid{grid-template-columns:repeat(3,1fr);}.comm-strip{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:800px){.idx-grid,.maroc-grid,.market-grid{grid-template-columns:1fr 1fr;}.comm-strip{grid-template-columns:repeat(2,1fr);}}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<!-- TICKER TAPE -->
+<div class="ticker-tape" id="ticker-tape"></div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <img class="logo" src="/logo" alt="Al Barid Bank">
+  <div class="dv"></div>
+  <span class="page-title">Vue des Marchés Mondiaux</span>
+  <div class="spacer"></div>
+  <div class="live-badge"><div class="dot"></div>Marchés en direct</div>
+  <div class="clock" id="clock">--:--:--</div>
+  <a href="/dashboard" class="btn-port">📊 Mon Portefeuille</a>
+  <button class="btn-deco" onclick="deco()">Déconnexion</button>
+</div>
+
+<main>
+
+<!-- GREETING -->
+<div class="greeting">
+  <div>
+    <div class="g-title" id="gtxt">Bonjour — Salle des Marchés Al Barid Bank</div>
+    <div class="g-sub" id="gdate">—</div>
+  </div>
+  <div class="g-times">
+    <div class="g-tz"><div class="g-tz-val" id="tz-casa">--:--</div><div class="g-tz-lbl">🇲🇦 Casablanca</div></div>
+    <div class="g-tz"><div class="g-tz-val" id="tz-paris">--:--</div><div class="g-tz-lbl">🇫🇷 Paris</div></div>
+    <div class="g-tz"><div class="g-tz-val" id="tz-ny">--:--</div><div class="g-tz-lbl">🇺🇸 New York</div></div>
+    <div class="g-tz"><div class="g-tz-val" id="tz-dubai">--:--</div><div class="g-tz-lbl">🇦🇪 Dubaï</div></div>
+    <div class="g-tz"><div class="g-tz-val" id="tz-hk">--:--</div><div class="g-tz-lbl">🇨🇳 Hong Kong</div></div>
+    <div style="align-self:center"><span class="session-pill" id="session-pill">🕐 Calcul…</span></div>
+  </div>
+</div>
+
+<!-- INDICES MONDIAUX -->
+<div class="sl">Indices boursiers mondiaux</div>
+<div class="idx-grid" id="idx-grid">
+  <div class="idx-card " style="padding:0;overflow:hidden;min-height:120px">
+    <div style="padding:10px 14px 4px;display:flex;align-items:center;gap:8px">
+      <span style="font-size:18px">🇺🇸</span>
+      <span style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em">S&P 500</span>
+    </div>
+    <iframe src="https://www.tradingview.com/widgetembed/?symbol=CSEMA-MASI&interval=1D&hidesidetoolbar=1&hidetoptoolbar=1&symboledit=0&saveimage=0&toolbarbg=f8f8f8&studies=&theme=light&style=3&timezone=UTC&locale=fr&hide_top_toolbar=1&hide_legend=1&hide_volume=1&backgroundColor=rgba(255%2C255%2C255%2C0)"
+      style="width:100%;height:80px;border:none;display:block;" allowtransparency="true" scrolling="no" frameborder="0"></iframe>
+  </div>
+  <div class="idx-card " style="padding:0;overflow:hidden;min-height:120px">
+    <div style="padding:10px 14px 4px;display:flex;align-items:center;gap:8px">
+      <span style="font-size:18px">🇺🇸</span>
+      <span style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em">NASDAQ 100</span>
+    </div>
+    <iframe src="https://www.tradingview.com/widgetembed/?symbol=NASDAQ%3ANDX&interval=1D&hidesidetoolbar=1&hidetoptoolbar=1&symboledit=0&saveimage=0&toolbarbg=f8f8f8&studies=&theme=light&style=3&timezone=UTC&locale=fr&hide_top_toolbar=1&hide_legend=1&hide_volume=1&backgroundColor=rgba(255%2C255%2C255%2C0)"
+      style="width:100%;height:80px;border:none;display:block;" allowtransparency="true" scrolling="no" frameborder="0"></iframe>
+  </div>
+  <div class="idx-card " style="padding:0;overflow:hidden;min-height:120px">
+    <div style="padding:10px 14px 4px;display:flex;align-items:center;gap:8px">
+      <span style="font-size:18px">🇺🇸</span>
+      <span style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em">Dow Jones</span>
+    </div>
+    <iframe src="https://www.tradingview.com/widgetembed/?symbol=DJ%3ADJI&interval=1D&hidesidetoolbar=1&hidetoptoolbar=1&symboledit=0&saveimage=0&toolbarbg=f8f8f8&studies=&theme=light&style=3&timezone=UTC&locale=fr&hide_top_toolbar=1&hide_legend=1&hide_volume=1&backgroundColor=rgba(255%2C255%2C255%2C0)"
+      style="width:100%;height:80px;border:none;display:block;" allowtransparency="true" scrolling="no" frameborder="0"></iframe>
+  </div>
+  <div class="idx-card " style="padding:0;overflow:hidden;min-height:120px">
+    <div style="padding:10px 14px 4px;display:flex;align-items:center;gap:8px">
+      <span style="font-size:18px">🇫🇷</span>
+      <span style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em">CAC 40</span>
+    </div>
+    <iframe src="https://www.tradingview.com/widgetembed/?symbol=INDEX%3ACAC40&interval=1D&hidesidetoolbar=1&hidetoptoolbar=1&symboledit=0&saveimage=0&toolbarbg=f8f8f8&studies=&theme=light&style=3&timezone=UTC&locale=fr&hide_top_toolbar=1&hide_legend=1&hide_volume=1&backgroundColor=rgba(255%2C255%2C255%2C0)"
+      style="width:100%;height:80px;border:none;display:block;" allowtransparency="true" scrolling="no" frameborder="0"></iframe>
+  </div>
+  <div class="idx-card " style="padding:0;overflow:hidden;min-height:120px">
+    <div style="padding:10px 14px 4px;display:flex;align-items:center;gap:8px">
+      <span style="font-size:18px">🇩🇪</span>
+      <span style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em">DAX</span>
+    </div>
+    <iframe src="https://www.tradingview.com/widgetembed/?symbol=INDEX%3ADEU40&interval=1D&hidesidetoolbar=1&hidetoptoolbar=1&symboledit=0&saveimage=0&toolbarbg=f8f8f8&studies=&theme=light&style=3&timezone=UTC&locale=fr&hide_top_toolbar=1&hide_legend=1&hide_volume=1&backgroundColor=rgba(255%2C255%2C255%2C0)"
+      style="width:100%;height:80px;border:none;display:block;" allowtransparency="true" scrolling="no" frameborder="0"></iframe>
+  </div>
+  <div class="idx-card " style="padding:0;overflow:hidden;min-height:120px">
+    <div style="padding:10px 14px 4px;display:flex;align-items:center;gap:8px">
+      <span style="font-size:18px">🇬🇧</span>
+      <span style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em">FTSE 100</span>
+    </div>
+    <iframe src="https://www.tradingview.com/widgetembed/?symbol=INDEX%3AFTSE100&interval=1D&hidesidetoolbar=1&hidetoptoolbar=1&symboledit=0&saveimage=0&toolbarbg=f8f8f8&studies=&theme=light&style=3&timezone=UTC&locale=fr&hide_top_toolbar=1&hide_legend=1&hide_volume=1&backgroundColor=rgba(255%2C255%2C255%2C0)"
+      style="width:100%;height:80px;border:none;display:block;" allowtransparency="true" scrolling="no" frameborder="0"></iframe>
+  </div>
+  <div class="idx-card " style="padding:0;overflow:hidden;min-height:120px">
+    <div style="padding:10px 14px 4px;display:flex;align-items:center;gap:8px">
+      <span style="font-size:18px">🇯🇵</span>
+      <span style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em">Nikkei 225</span>
+    </div>
+    <iframe src="https://www.tradingview.com/widgetembed/?symbol=INDEX%3ANI225&interval=1D&hidesidetoolbar=1&hidetoptoolbar=1&symboledit=0&saveimage=0&toolbarbg=f8f8f8&studies=&theme=light&style=3&timezone=UTC&locale=fr&hide_top_toolbar=1&hide_legend=1&hide_volume=1&backgroundColor=rgba(255%2C255%2C255%2C0)"
+      style="width:100%;height:80px;border:none;display:block;" allowtransparency="true" scrolling="no" frameborder="0"></iframe>
+  </div>
+  <div class="idx-card " style="padding:0;overflow:hidden;min-height:120px">
+    <div style="padding:10px 14px 4px;display:flex;align-items:center;gap:8px">
+      <span style="font-size:18px">🇨🇳</span>
+      <span style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em">Shanghai</span>
+    </div>
+    <iframe src="https://www.tradingview.com/widgetembed/?symbol=SSE%3A000001&interval=1D&hidesidetoolbar=1&hidetoptoolbar=1&symboledit=0&saveimage=0&toolbarbg=f8f8f8&studies=&theme=light&style=3&timezone=UTC&locale=fr&hide_top_toolbar=1&hide_legend=1&hide_volume=1&backgroundColor=rgba(255%2C255%2C255%2C0)"
+      style="width:100%;height:80px;border:none;display:block;" allowtransparency="true" scrolling="no" frameborder="0"></iframe>
+  </div>
+  <div class="idx-card " style="padding:0;overflow:hidden;min-height:120px">
+    <div style="padding:10px 14px 4px;display:flex;align-items:center;gap:8px">
+      <span style="font-size:18px">🇦🇪</span>
+      <span style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em">Dubaï (DFM)</span>
+    </div>
+    <iframe src="https://www.tradingview.com/widgetembed/?symbol=DIFX%3ADFMGI&interval=1D&hidesidetoolbar=1&hidetoptoolbar=1&symboledit=0&saveimage=0&toolbarbg=f8f8f8&studies=&theme=light&style=3&timezone=UTC&locale=fr&hide_top_toolbar=1&hide_legend=1&hide_volume=1&backgroundColor=rgba(255%2C255%2C255%2C0)"
+      style="width:100%;height:80px;border:none;display:block;" allowtransparency="true" scrolling="no" frameborder="0"></iframe>
+  </div>
+  <div class="idx-card " style="padding:0;overflow:hidden;min-height:120px">
+    <div style="padding:10px 14px 4px;display:flex;align-items:center;gap:8px">
+      <span style="font-size:18px">🇲🇦</span>
+      <span style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em">MASI</span>
+    </div>
+    <iframe src="https://www.tradingview.com/widgetembed/?symbol=CSEMA-MASI&interval=1D&hidesidetoolbar=1&hidetoptoolbar=1&symboledit=0&saveimage=0&toolbarbg=f8f8f8&studies=&theme=light&style=3&timezone=UTC&locale=fr&hide_top_toolbar=1&hide_legend=1&hide_volume=1&backgroundColor=rgba(255%2C255%2C255%2C0)"
+      style="width:100%;height:80px;border:none;display:block;" allowtransparency="true" scrolling="no" frameborder="0"></iframe>
+  </div>
+</div>
+
+<!-- MATIÈRES PREMIÈRES -->
+<div class="sl">Matières premières &amp; Devises</div>
+<div class="comm-strip">
+  <div class="comm-card" style="padding:0;overflow:hidden">
+    <div style="padding:8px 12px 2px;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">🥇 Or (XAU/USD)</div>
+    <iframe src="https://www.tradingview.com/widgetembed/?symbol=TVC%3AGOLD&interval=1D&hidesidetoolbar=1&hidetoptoolbar=1&symboledit=0&saveimage=0&theme=light&style=3&timezone=UTC&locale=fr&hide_top_toolbar=1&hide_legend=0&hide_volume=1"
+      style="width:100%;height:70px;border:none;display:block;" allowtransparency="true" scrolling="no" frameborder="0"></iframe>
+  </div>
+  <div class="comm-card" style="padding:0;overflow:hidden">
+    <div style="padding:8px 12px 2px;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">🛢️ Brent (USD/bbl)</div>
+    <iframe src="https://www.tradingview.com/widgetembed/?symbol=TVC%3AUKOIL&interval=1D&hidesidetoolbar=1&hidetoptoolbar=1&symboledit=0&saveimage=0&theme=light&style=3&timezone=UTC&locale=fr&hide_top_toolbar=1&hide_legend=0&hide_volume=1"
+      style="width:100%;height:70px;border:none;display:block;" allowtransparency="true" scrolling="no" frameborder="0"></iframe>
+  </div>
+  <div class="comm-card" style="padding:0;overflow:hidden">
+    <div style="padding:8px 12px 2px;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">🥈 Argent (XAG/USD)</div>
+    <iframe src="https://www.tradingview.com/widgetembed/?symbol=TVC%3ASILVER&interval=1D&hidesidetoolbar=1&hidetoptoolbar=1&symboledit=0&saveimage=0&theme=light&style=3&timezone=UTC&locale=fr&hide_top_toolbar=1&hide_legend=0&hide_volume=1"
+      style="width:100%;height:70px;border:none;display:block;" allowtransparency="true" scrolling="no" frameborder="0"></iframe>
+  </div>
+  <div class="comm-card" style="padding:0;overflow:hidden">
+    <div style="padding:8px 12px 2px;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">💶 EUR/USD</div>
+    <iframe src="https://www.tradingview.com/widgetembed/?symbol=FX%3AEURUSD&interval=1D&hidesidetoolbar=1&hidetoptoolbar=1&symboledit=0&saveimage=0&theme=light&style=3&timezone=UTC&locale=fr&hide_top_toolbar=1&hide_legend=0&hide_volume=1"
+      style="width:100%;height:70px;border:none;display:block;" allowtransparency="true" scrolling="no" frameborder="0"></iframe>
+  </div>
+  <div class="comm-card" style="padding:0;overflow:hidden">
+    <div style="padding:8px 12px 2px;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">💵 USD/MAD</div>
+    <iframe src="https://www.tradingview.com/widgetembed/?symbol=FX%3AUSDMAD&interval=1D&hidesidetoolbar=1&hidetoptoolbar=1&symboledit=0&saveimage=0&theme=light&style=3&timezone=UTC&locale=fr&hide_top_toolbar=1&hide_legend=0&hide_volume=1"
+      style="width:100%;height:70px;border:none;display:block;" allowtransparency="true" scrolling="no" frameborder="0"></iframe>
+  </div>
+  <div class="comm-card" style="padding:0;overflow:hidden">
+    <div style="padding:8px 12px 2px;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase">🌾 Blé (USD/bsh)</div>
+    <iframe src="https://www.tradingview.com/widgetembed/?symbol=CBOT%3AZW1!&interval=1D&hidesidetoolbar=1&hidetoptoolbar=1&symboledit=0&saveimage=0&theme=light&style=3&timezone=UTC&locale=fr&hide_top_toolbar=1&hide_legend=0&hide_volume=1"
+      style="width:100%;height:70px;border:none;display:block;" allowtransparency="true" scrolling="no" frameborder="0"></iframe>
+  </div>
+</div>
+
+<!-- MAROC -->
+<div class="sl">🇲🇦 Marché marocain — Bourse de Casablanca</div>
+<div class="maroc-grid">
+  <!-- MASI Chart -->
+  <div class="card">
+    <div class="card-hdr"><span class="card-title">MASI — Évolution</span><div class="dot"></div></div>
+    <iframe
+      src="https://www.tradingview.com/widgetembed/?symbol=CSEMA%3AMASI&interval=D&hidesidetoolbar=1&hidetoptoolbar=0&symboledit=0&saveimage=0&toolbarbg=faf8f5&studies=Volume%40tv-basicstudies&theme=light&style=3&timezone=Africa%2FCasablanca&locale=fr"
+      style="width:100%;height:280px;border:none;" allowtransparency="true" scrolling="no" frameborder="0">
+    </iframe>
+  </div>
+  <!-- MASI20 Chart -->
+  <div class="card">
+    <div class="card-hdr"><span class="card-title">MASI 20 — Évolution</span><div class="dot"></div></div>
+    <iframe
+      src="https://www.tradingview.com/widgetembed/?symbol=CSEMA%3AMASI20&interval=D&hidesidetoolbar=1&hidetoptoolbar=0&symboledit=0&saveimage=0&toolbarbg=faf8f5&studies=Volume%40tv-basicstudies&theme=light&style=3&timezone=Africa%2FCasablanca&locale=fr"
+      style="width:100%;height:280px;border:none;" allowtransparency="true" scrolling="no" frameborder="0">
+    </iframe>
+  </div>
+  <!-- Actualités Boursenews -->
+  <div class="card">
+    <div class="card-hdr">
+      <span class="card-title">Actualités Boursenews.ma</span>
+      <button onclick="chargerNews()" style="background:none;border:none;cursor:pointer;font-size:11px;color:var(--brun);font-family:inherit;">↻</button>
+    </div>
+    <div class="news-feed" id="news-maroc"><div class="loading">Chargement…</div></div>
+  </div>
+</div>
+
+<!-- VUE MARCHÉ GLOBAL + ACTUALITÉS MONDE -->
+<div class="market-grid">
+  <!-- TradingView Market Overview — NO CRYPTO -->
+  <div class="card">
+    <div class="card-hdr"><span class="card-title">Vue marchés mondiaux — TradingView Live</span><div class="dot"></div></div>
+    <div id="tv-market-overview" style="height:400px"></div>
+  </div>
+  <!-- Actualités mondiales -->
+  <div class="card">
+    <div class="card-hdr">
+      <span class="card-title">Actualités financières mondiales</span>
+      <button onclick="chargerNews()" style="background:none;border:none;cursor:pointer;font-size:11px;color:var(--brun);font-family:inherit;">↻ Actualiser</button>
+    </div>
+    <div class="news-feed" id="news-global"><div class="loading">Chargement…</div></div>
+  </div>
+</div>
+
+<!-- CALENDRIER ÉCONOMIQUE -->
+<div class="sl">Calendrier économique — Événements de la semaine</div>
+<div class="card" style="margin-bottom:24px">
+  <div class="card-hdr"><span class="card-title">Calendrier économique</span><div class="dot"></div></div>
+  <div id="tv-calendar" style="height:350px"></div>
+</div>
+
+<!-- NEWS TradingView -->
+<div class="card" style="margin-bottom:24px">
+  <div class="card-hdr"><span class="card-title">Fil d'actualités TradingView — Marchés en temps réel</span><div class="dot"></div></div>
+  <iframe
+    src="https://www.tradingview.com/widgetembed/?widget=timeline&feedMode=market&market=forex&isTransparent=false&displayMode=regular&locale=fr&colorTheme=light&width=100%&height=400"
+    style="width:100%;height:400px;border:none;" allowtransparency="true" scrolling="no" frameborder="0">
+  </iframe>
+</div>
+
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+
+async function deco(){await fetch('/deconnexion',{credentials:'same-origin'});window.location.href='/';}
+
+// ── Clock ──────────────────────────────────────────────────────────────────────
+function tick(){
+  const now=new Date();
+  $('clock').textContent=now.toLocaleTimeString('fr-FR');
+  const opt={hour:'2-digit',minute:'2-digit'};
+  $('tz-casa').textContent=new Date(now.toLocaleString('en',{timeZone:'Africa/Casablanca'})).toLocaleTimeString('fr-FR',opt);
+  $('tz-paris').textContent=new Date(now.toLocaleString('en',{timeZone:'Europe/Paris'})).toLocaleTimeString('fr-FR',opt);
+  $('tz-ny').textContent=new Date(now.toLocaleString('en',{timeZone:'America/New_York'})).toLocaleTimeString('fr-FR',opt);
+  $('tz-dubai').textContent=new Date(now.toLocaleString('en',{timeZone:'Asia/Dubai'})).toLocaleTimeString('fr-FR',opt);
+  $('tz-hk').textContent=new Date(now.toLocaleString('en',{timeZone:'Asia/Hong_Kong'})).toLocaleTimeString('fr-FR',opt);
+  const h=new Date(now.toLocaleString('en',{timeZone:'Africa/Casablanca'})).getHours();
+  const greeting=h<12?'Bonjour':h<18?'Bon après-midi':'Bonsoir';
+  $('gtxt').textContent=`${greeting} — Salle des Marchés Al Barid Bank`;
+  $('gdate').textContent=now.toLocaleDateString('fr-FR',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  // Sessions
+  const casaH=new Date(now.toLocaleString('en',{timeZone:'Africa/Casablanca'})).getHours();
+  const nyH=new Date(now.toLocaleString('en',{timeZone:'America/New_York'})).getHours();
+  const parisH=new Date(now.toLocaleString('en',{timeZone:'Europe/Paris'})).getHours();
+  let s=[];
+  if(casaH>=9&&casaH<16) s.push('🇲🇦 BVC');
+  if(parisH>=9&&parisH<18) s.push('🇪🇺 EUR');
+  if(nyH>=9&&nyH<17) s.push('🇺🇸 US');
+  $('session-pill').textContent=s.length?'Session ouverte: '+s.join(' · '):'🌙 Marchés fermés';
+}
+setInterval(tick,1000); tick();
+
+// ── Ticker Tape ────────────────────────────────────────────────────────────────
+(function(){
+  const tape=$('ticker-tape'); if(!tape) return;
+  tape.innerHTML='';
+  const wrap=document.createElement('div');
+  wrap.className='tradingview-widget-container';
+  wrap.style.height='36px';
+  const inner=document.createElement('div');
+  inner.className='tradingview-widget-container__widget';
+  wrap.appendChild(inner);
+  const s=document.createElement('script');
+  s.type='text/javascript'; s.async=true;
+  s.src='https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js';
+  s.textContent=JSON.stringify({
+    symbols:[
+      {proName:"CSEMA:ATW",title:"ATW"},
+      {proName:"CSEMA:IAM",title:"IAM"},
+      {proName:"CSEMA:BCP",title:"BCP"},
+      {proName:"CSEMA:MNG",title:"MNG"},
+      {proName:"INDEX:CAC40",title:"CAC 40"},
+      {proName:"INDEX:DEU40",title:"DAX"},
+      {proName:"INDEX:SPX",title:"S&P 500"},
+      {proName:"NASDAQ:QQQ",title:"NASDAQ"},
+      {proName:"INDEX:FTSE100",title:"FTSE 100"},
+      {proName:"TVC:GOLD",title:"Or"},
+      {proName:"TVC:UKOIL",title:"Brent"},
+      {proName:"FX:EURUSD",title:"EUR/USD"},
+      {proName:"INDEX:NI225",title:"Nikkei"},
+    ],
+    showSymbolLogo:true,isTransparent:false,displayMode:"adaptive",
+    colorTheme:"dark",locale:"fr"
+  });
+  wrap.appendChild(s); tape.appendChild(wrap);
+})();
+
+// ── Market Overview Widget (NO CRYPTO) ────────────────────────────────────────
+(function(){
+  const el=$('tv-market-overview'); if(!el) return;
+  el.innerHTML='';
+  const wrap=document.createElement('div'); wrap.style.height='400px';
+  const inner=document.createElement('div'); inner.className='tradingview-widget-container__widget';
+  wrap.appendChild(inner);
+  const s=document.createElement('script'); s.type='text/javascript'; s.async=true;
+  s.src='https://s3.tradingview.com/external-embedding/embed-widget-market-overview.js';
+  s.textContent=JSON.stringify({
+    colorTheme:"light",dateRange:"1M",showChart:true,locale:"fr",
+    largeChartUrl:"",isTransparent:false,showSymbolLogo:true,
+    showFloatingTooltip:false,width:"100%",height:400,
+    tabs:[
+      {title:"Indices",symbols:[
+        {s:"INDEX:SPX",d:"S&P 500"},{s:"INDEX:DEU40",d:"DAX"},
+        {s:"INDEX:CAC40",d:"CAC 40"},{s:"INDEX:FTSE100",d:"FTSE 100"},
+        {s:"INDEX:NI225",d:"Nikkei 225"},{s:"INDEX:HSI",d:"Hang Seng"},
+      ],originalTitle:"Indices"},
+      {title:"Forex",symbols:[
+        {s:"FX:EURUSD",d:"EUR/USD"},{s:"FX:GBPUSD",d:"GBP/USD"},
+        {s:"FX:USDJPY",d:"USD/JPY"},{s:"FX:USDMAD",d:"USD/MAD"},
+        {s:"FX:EURMAD",d:"EUR/MAD"}
+      ],originalTitle:"Forex"},
+      {title:"Matières premières",symbols:[
+        {s:"TVC:GOLD",d:"Or"},{s:"TVC:SILVER",d:"Argent"},
+        {s:"TVC:UKOIL",d:"Brent"},{s:"TVC:USOIL",d:"WTI"},
+        {s:"CBOT:ZW1!",d:"Blé"},{s:"CBOT:ZC1!",d:"Maïs"}
+      ],originalTitle:"Commodities"},
+    ]
+  });
+  wrap.appendChild(s); el.appendChild(wrap);
+})();
+
+// ── Economic Calendar ─────────────────────────────────────────────────────────
+(function(){
+  const el=$('tv-calendar'); if(!el) return;
+  el.innerHTML='';
+  const wrap=document.createElement('div'); wrap.style.height='350px';
+  const inner=document.createElement('div'); inner.className='tradingview-widget-container__widget';
+  wrap.appendChild(inner);
+  const s=document.createElement('script'); s.type='text/javascript'; s.async=true;
+  s.src='https://s3.tradingview.com/external-embedding/embed-widget-events.js';
+  s.textContent=JSON.stringify({
+    colorTheme:"light",isTransparent:false,width:"100%",height:350,
+    locale:"fr",importanceFilter:"0,1",countryFilter:"us,eu,gb,de,fr,ma,cn,jp"
+  });
+  wrap.appendChild(s); el.appendChild(wrap);
+})();
+
+// ── Fetch live quotes via TradingView scanner (client-side) ──────────────────
+const QUOTE_MAP={
+  "INDEX:SPX":    ["v-spx","c-spx","a-spx","card-spx"],
+  "NASDAQ:NDX":   ["v-ndx","c-ndx","a-ndx","card-ndx"],
+  "DJ:DJI":       ["v-dji","c-dji","a-dji","card-dji"],
+  "INDEX:CAC40":  ["v-cac","c-cac","a-cac","card-cac"],
+  "INDEX:DEU40":  ["v-dax","c-dax","a-dax","card-dax"],
+  "INDEX:FTSE100":["v-ftse","c-ftse","a-ftse","card-ftse"],
+  "INDEX:NI225":  ["v-nkx","c-nkx","a-nkx","card-nkx"],
+  "SSE:000001":   ["v-sse","c-sse","a-sse","card-sse"],
+  "DIFX:DFMGI":   ["v-dfm","c-dfm","a-dfm","card-dfm"],
+  "TVC:GOLD":     ["v-gold","c-gold",null,null],
+  "TVC:UKOIL":    ["v-oil","c-oil",null,null],
+  "TVC:SILVER":   ["v-silver","c-silver",null,null],
+  "FX:EURUSD":    ["v-eurusd","c-eurusd",null,null],
+  "FX:USDMAD":    ["v-usdmad","c-usdmad",null,null],
+  "CBOT:ZW1!":    ["v-wheat","c-wheat",null,null],
+};
+
+function fmtNum(n,decimals){
+  if(n==null||isNaN(n)) return '—';
+  if(Math.abs(n)>=10000) return n.toLocaleString('fr-FR',{maximumFractionDigits:0});
+  if(Math.abs(n)>=100)   return n.toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1});
+  return n.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+
+async function fetchQuotes(){
+  const tickers=Object.keys(QUOTE_MAP);
+  try{
+    const r=await fetch('https://scanner.tradingview.com/global/scan',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({symbols:{tickers,query:{types:[]}},columns:["close","change","change_abs"]})
+    });
+    if(!r.ok) return;
+    const data=await r.json();
+    (data.data||[]).forEach(row=>{
+      const ids=QUOTE_MAP[row.s]; if(!ids) return;
+      const [vid,cid,aid,cardid]=ids;
+      const close=row.d?.[0], chg=row.d?.[1], abs=row.d?.[2];
+      if(close==null) return;
+      if(vid&&$(vid)) $(vid).textContent=fmtNum(close);
+      if(cid&&$(cid)&&chg!=null){
+        const sign=chg>=0?'+':'';
+        $(cid).textContent=`${sign}${chg.toFixed(2)}%`;
+        $(cid).className='idx-chg '+(chg>0?'pos':chg<0?'neg':'neu');
+        if(cardid&&$(cardid)){
+          $(cardid).classList.remove('up','down');
+          $(cardid).classList.add(chg>0?'up':'down');
+        }
+      }
+      if(aid&&$(aid)&&abs!=null){
+        $(aid).textContent=(abs>=0?'+':'')+fmtNum(abs)+' pts';
+      }
+    });
+  }catch(e){ console.log('Scanner unavailable'); }
+  
+  // Try Morocco scanner separately
+  try{
+    const r2=await fetch('https://scanner.tradingview.com/morocco/scan',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({symbols:{tickers:["CSEMA:MASI","CSEMA:MASI20"],query:{types:[]}},columns:["close","change","change_abs"]})
+    });
+    if(r2.ok){
+      const d2=await r2.json();
+      (d2.data||[]).forEach(row=>{
+        const close=row.d?.[0],chg=row.d?.[1],abs=row.d?.[2];
+        const isMasi20=row.s==='CSEMA:MASI20';
+        const [vid,cid,aid,cardid]=isMasi20?['v-m20','c-m20','a-m20','card-m20']:["v-masi","c-masi","a-masi","card-masi"];
+        if(close!=null&&$(vid)) $(vid).textContent=fmtNum(close);
+        if(chg!=null&&$(cid)){
+          $(cid).textContent=(chg>=0?'+':'')+chg.toFixed(2)+'%';
+          $(cid).className='idx-chg '+(chg>0?'pos':chg<0?'neg':'neu');
+          if(cardid&&$(cardid)){$(cardid).classList.remove('up','down');$(cardid).classList.add(chg>0?'up':'down');}
+        }
+        if(abs!=null&&$(aid)) $(aid).textContent=(abs>=0?'+':'')+fmtNum(abs)+' pts';
+      });
+    }
+  }catch(e){}
+}
+
+fetchQuotes();
+setInterval(fetchQuotes, 60000);
+
+// ── News ───────────────────────────────────────────────────────────────────────
+function fmtDate(raw){
+  if(!raw) return '';
+  try{
+    const d=new Date(raw), now=new Date();
+    const diff=Math.floor((now-d)/60000);
+    if(diff<60) return `il y a ${diff} min`;
+    if(diff<1440) return `il y a ${Math.floor(diff/60)}h`;
+    return d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+  }catch(e){return raw.substring(0,10);}
+}
+
+function renderNews(id, items, fallbackMsg){
+  const el=$(id); if(!el) return;
+  if(!items||!items.length){
+    el.innerHTML=`<div class="loading">${fallbackMsg}</div>`; return;
+  }
+  el.innerHTML=items.map(n=>`<div class="ni">
+    <div class="ni-meta">
+      <span class="ni-src">${n.source||'News'}</span>
+      <span class="ni-time">${fmtDate(n.date)}</span>
+    </div>
+    <div class="ni-title">${n.lien?`<a href="${n.lien}" target="_blank" rel="noopener">${n.titre}</a>`:n.titre}</div>
+    ${n.resume?`<div class="ni-body">${n.resume.substring(0,130)}…</div>`:''}
+  </div>`).join('');
+}
+
+async function chargerNews(){
+  try{
+    const r=await fetch('/news',{credentials:'same-origin'});
+    if(!r.ok) throw new Error();
+    const d=await r.json();
+    renderNews('news-maroc', d.maroc, 'Actualités Boursenews disponibles après déploiement');
+    renderNews('news-global', d.global, 'Actualités mondiales non disponibles');
+  }catch(e){
+    renderNews('news-maroc', [], 'Actualités disponibles sur Replit déployé');
+    renderNews('news-global', [], 'Vérifiez votre connexion');
+  }
+}
+chargerNews();
+setInterval(chargerNews, 600000);
+</script>
+</body>
+</html>
